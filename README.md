@@ -12,7 +12,7 @@ This is **not** a HACS integration. For dashboards, sensors, and automations, us
 
 ## Install
 
-The add-on pulls the public multi-arch image `ghcr.io/frenchchoco/axeos-mcp:0.1.2` (`linux/amd64`, `linux/arm64`). It has not yet been tested on a real Home Assistant instance, so treat it as experimental.
+The add-on version `0.1.3` expects the multi-arch image `ghcr.io/frenchchoco/axeos-mcp:0.1.3` (`linux/amd64`, `linux/arm64`). That image is not published yet. The add-on has not yet been tested on a real Home Assistant instance, so treat it as experimental. Only the Miners option is required; the others are documented in [axeos-mcp/DOCS.md](axeos-mcp/DOCS.md).
 
 1. In Home Assistant: Settings → Apps (Add-on Store) → ⋯ → Repositories.
 2. Add `https://github.com/frenchchoco/hassio-addons`.
