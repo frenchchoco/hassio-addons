@@ -1,5 +1,5 @@
 name: "axeos-mcp"
-version: "0.1.3"
+version: "0.1.4"
 slug: "axeos_mcp"
 description: "MCP server for AxeOS Bitcoin miners (Bitaxe, NerdQAxe++) and ckpool stats"
 url: "https://github.com/frenchchoco/axeos-mcp"

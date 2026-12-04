@@ -6,7 +6,7 @@ It is meant for Home Assistant's [Model Context Protocol Client](https://www.hom
 
 ## Status
 
-Experimental. This add-on version is `0.1.3` and expects the image tag `ghcr.io/frenchchoco/axeos-mcp:0.1.3`. That image is not published yet; this tree is a local preparation. Please report problems in the [issue tracker](https://github.com/frenchchoco/hassio-addons/issues) once it is released.
+Experimental. This add-on version is `0.1.4` and matches the tag of the public image `ghcr.io/frenchchoco/axeos-mcp:0.1.4`. Please report problems in the [issue tracker](https://github.com/frenchchoco/hassio-addons/issues).
 
 ## Options / Configuration
 
