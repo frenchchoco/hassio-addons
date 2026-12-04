@@ -1,0 +1,21 @@
+configuration:
+  MINERS:
+    name: "Miners"
+    description: "Comma-separated name@host list, for example gamma@192.168.1.50"
+  AXEOS_MCP_HTTP_TOKEN:
+    name: "HTTP bearer token"
+    description: "When set, /mcp requires Authorization: Bearer <token>. Recommended if the port is reachable on your LAN."
+  AXEOS_MCP_ALLOW_WRITE:
+    name: "Allow write tools"
+    description: "Set to 1 to enable set_miner_settings and restart_miner. Leave at 0 for read-only access."
+  AXEOS_MCP_ALLOW_OVERCLOCK:
+    name: "Allow values outside device option lists"
+    description: "Set to 1 only if you intentionally tune frequency or voltage outside the lists published by the miner."
+  CKPOOL_URL:
+    name: "ckpool stats URL"
+    description: "Optional HTTP base, for example https://solo.ckpool.org"
+  CKPOOL_USER:
+    name: "ckpool payout address"
+    description: "Optional default address for get_ckpool_stats"
+network:
+  8765/tcp: "MCP Streamable HTTP (/mcp) and /health"

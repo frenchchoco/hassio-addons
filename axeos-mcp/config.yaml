@@ -1,0 +1,33 @@
+name: "axeos-mcp"
+version: "0.1.2"
+slug: "axeos_mcp"
+description: "MCP server for AxeOS Bitcoin miners (Bitaxe, NerdQAxe++) and ckpool stats"
+url: "https://github.com/frenchchoco/axeos-mcp"
+arch:
+  - amd64
+  - aarch64
+init: false
+startup: application
+boot: manual
+stage: experimental
+host_network: true
+image: "ghcr.io/frenchchoco/axeos-mcp"
+legacy: true
+ports:
+  8765/tcp: 8765
+ports_description:
+  8765/tcp: "Streamable HTTP MCP endpoint (/mcp) and /health"
+options:
+  MINERS: "gamma@192.168.1.50"
+  AXEOS_MCP_HTTP_TOKEN: ""
+  AXEOS_MCP_ALLOW_WRITE: "0"
+  AXEOS_MCP_ALLOW_OVERCLOCK: "0"
+  CKPOOL_URL: ""
+  CKPOOL_USER: ""
+schema:
+  MINERS: str
+  AXEOS_MCP_HTTP_TOKEN: password
+  AXEOS_MCP_ALLOW_WRITE: list(0|1)
+  AXEOS_MCP_ALLOW_OVERCLOCK: list(0|1)
+  CKPOOL_URL: str
+  CKPOOL_USER: str
