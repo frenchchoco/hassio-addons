@@ -6,7 +6,7 @@ It is meant for Home Assistant's [Model Context Protocol Client](https://www.hom
 
 ## Status
 
-The image `ghcr.io/frenchchoco/axeos-mcp` is not on GHCR yet. The add-on `version` is set to `0.1.2` to match the intended first tag after HTTP auth and `/health` land in axeos-mcp. Update this version when that release is cut.
+Experimental. The add-on `version` (`0.1.2`) matches the tag of the public image `ghcr.io/frenchchoco/axeos-mcp`. It has not yet been validated on a real Home Assistant instance; please report problems in the [issue tracker](https://github.com/frenchchoco/hassio-addons/issues).
 
 ## Configuration
 
