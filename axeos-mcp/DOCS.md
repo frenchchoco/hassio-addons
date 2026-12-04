@@ -38,7 +38,10 @@ The add-on uses `host_network` so it can reach miners at LAN addresses. Port 876
 
 ## Talk to your miners with an LLM
 
-Once the add-on is running, you can ask a conversation agent about hashrate, temperature, and power. There are two ways to hook this up; they are not interchangeable.
+You can ask a conversation agent about hashrate in two ways. They are not interchangeable.
+
+- **Path A** uses this add-on's MCP tools (`list_miners`, `get_miner_status`, `get_fleet_summary`, and the others). It requires the add-on.
+- **Path B** uses built-in Home Assistant REST sensors and a conversation agent that *reads entity states*. It does not use MCP or function calling, and it does not require this add-on. This is the simplest option when you only want to read stats, including with a small local model.
 
 ### Path A — Model Context Protocol Client (Home Assistant native)
 
@@ -53,63 +56,44 @@ The miner tools then become available to any conversation agent that uses Home A
 
 Write tools stay disabled until you set `AXEOS_MCP_ALLOW_WRITE` to `1`. Tuning an ASIC can overheat or damage hardware; stay inside vendor frequency and voltage lists unless you know why you are leaving them.
 
-### Path B — Extended OpenAI Conversation (any OpenAI-compatible endpoint)
+### Path B — REST sensors and a local LLM (recommended for reading stats)
 
-Use this when you want to point Assist at a local or cloud OpenAI-compatible API, for example `http://<your-llm-host>:8080/v1`.
+Use this when you want Assist to answer "What is the hashrate of my miners?" without MCP or tool calling. It works well with a small local model, for example a llama.cpp endpoint behind **Extended OpenAI Conversation**.
 
-**Important:** Extended OpenAI Conversation does **not** use the tools exposed by **Model Context Protocol Client**. It only calls functions you define in its own YAML (`native`, `script`, `template`, `rest`, `scrape`, `composite`, `sqlite`). Installing Path A is therefore not enough for this integration. To read miners here, define a `rest` function that queries each miner's AxeOS HTTP API directly: `GET http://<miner-ip>/api/system/info` (returns `hashRate` in GH/s, `temp` in °C, `power` in watts, `bestDiff`).
+1. In `configuration.yaml`, add one REST sensor per miner (if you already have a `sensor:` key, append only the `- platform: rest` entries):
 
-On Home Assistant 2026.11 or later, HACS is replaced by the native **Marketplace**. Install **Extended OpenAI Conversation** from **Settings → Marketplace**. If it is not listed, add its custom repository there ([jekalmin/extended_openai_conversation](https://github.com/jekalmin/extended_openai_conversation)).
+    ```yaml
+    sensor:
+      - platform: rest
+        name: Bitaxe 1 hashrate
+        resource: http://<miner-ip>/api/system/info
+        value_template: "{{ value_json.hashRate | round(1) }}"
+        unit_of_measurement: "GH/s"
+      - platform: rest
+        name: NerdQAxe 1 hashrate
+        resource: http://<miner-ip>/api/system/info
+        value_template: "{{ value_json.hashRate | round(1) }}"
+        unit_of_measurement: "GH/s"
+    ```
 
-Configure the integration:
+    Replace each `<miner-ip>` with that miner's LAN address (for example `192.168.1.50`). Repeat the block for every miner.
 
-- **Api Provider:** OpenAI
-- **Base URL:** your OpenAI-compatible endpoint, for example `http://<your-llm-host>:8080/v1`
-- **API key:** the form requires a value. For a keyless local server, any dummy such as `none` is enough (it is not verified). Tick "ignore authentication" if the form offers it.
-- **Completion model** (`chat_model`): the model id your endpoint exposes
-- **Maximum tokens** for the reply: around `1000`
-- **Maximum function calls per conversation:** around `5`
+2. Restart Home Assistant (**Settings → System → Restart**).
+3. Confirm the entities exist under **Developer tools → States** (search `hashrate`).
+4. Expose those `sensor.*_hashrate` entities to Assist (**Settings → Voice assistants**). Prefer exposing only the entities you actually ask about; a long list makes local models slower. You can also add the sensors to a dashboard.
+5. Point your conversation agent at your model as usual. If you use **Extended OpenAI Conversation** (or another agent with tool / function calling), **clear the Functions field** (or set it to `[]`) and **turn Use tools off**. The model must read the current states from its prompt, not try to call a function.
 
-In **Functions**, paste:
+Many small local models and backends do not handle tool or function calling reliably. If tools stay enabled, the model may print raw `<tool_call>` tags in the chat, or fail with errors such as `Action sensor.update not found`. You do not need function calling to read hashrate.
 
-```yaml
-- spec:
-    name: get_miner_stats
-    description: Get live stats (hashrate in GH/s, temperature, power, best difficulty) of a Bitaxe or NerdQAxe++ miner by its IP address.
-    parameters:
-      type: object
-      properties:
-        host:
-          type: string
-          description: The miner IP address, e.g. 192.168.1.50
-      required:
-      - host
-  function:
-    type: rest
-    resource_template: "http://{{ host }}/api/system/info"
-    value_template: "{{ value }}"
-```
+On a small CPU-only instruct model, a reply that lists every miner typically comes back in around 10 seconds.
 
-If the form reports a translation or `MALFORMED_ARGUMENT` error, it is usually indentation after a paste. Clear the field, save once, then reopen and paste the block in one go.
-
-At the end of the **Prompt** field, append a list of your miners (use your own addresses; these are examples):
-
-```
-Your Bitcoin miners (call get_miner_stats with the IP to read live stats):
-- Bitaxe 1: 192.168.1.50
-- Bitaxe 2: 192.168.1.51
-- NerdQAxe++ 1: 192.168.1.60
-- NerdQAxe++ 2: 192.168.1.61
-When asked about the miners, call get_miner_stats for each relevant IP. In the JSON: "hashRate" is in GH/s, "temp" is °C, "power" is watts, "bestDiff" is the best share difficulty.
-```
-
-A cloud LLM does not need any special isolation. See [Self-hosted single-GPU setups](#self-hosted-single-gpu-setups-advanced) if you run the model on a local GPU that you also use for other work.
+A REST `function` in Extended OpenAI Conversation that calls `GET http://<miner-ip>/api/system/info` at question time is possible, but it is not recommended for small local models for the reasons above. Prefer the sensors in this path.
 
 ### Set it as your Assist conversation agent
 
 1. Go to **Settings → Voice assistants**.
 2. Open the default assistant (the one marked with a star), or create one.
-3. Set **Conversation agent** to the agent you just configured (the official integration from Path A, or Extended OpenAI Conversation from Path B), then save.
+3. Set **Conversation agent** to the agent you just configured (the official integration from Path A, or Extended OpenAI Conversation — or another agent that can see the exposed REST sensors — from Path B), then save.
 4. Open the Assist chat (the 💬 icon). In the dropdown at the top, select the assistant that uses that agent. If the wrong agent is selected, Home Assistant's built-in agent answers with "Sorry, I am not aware of any device called…".
 5. Test with: *What is the hashrate of my miners?*
 
